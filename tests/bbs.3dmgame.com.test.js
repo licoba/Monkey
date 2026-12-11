@@ -157,7 +157,8 @@ test('hides the whole self-operated category block and leaves other categories a
 test('hides promoted navigation entries and keeps the forum links', () => {
   const runtime = runModule();
 
-  const entries = ['赏口饭', '游戏商城', '论坛BBS', '勋章', '任务'].map((text) => {
+  const hidden = ['赏口饭', '游戏商城', '背景商城', '勋章'];
+  const entries = [...hidden, '论坛BBS', '任务', '快捷导航'].map((text) => {
     const item = makeCategory();
     return { text, item, link: makeNode('nav', { text, category: item }) };
   });
@@ -165,7 +166,7 @@ test('hides promoted navigation entries and keeps the forum links', () => {
   runtime.notifyAdded(makeNode('content', { children: entries.map((entry) => entry.link) }));
 
   for (const { text, item } of entries) {
-    assert.equal(item.style.display, text === '赏口饭' || text === '游戏商城' ? 'none' : undefined, text);
+    assert.equal(item.style.display, hidden.includes(text) ? 'none' : undefined, text);
   }
 });
 

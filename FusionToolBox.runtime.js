@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const FUSION_TOOLBOX_VERSION = '0.1.66';
+  const FUSION_TOOLBOX_VERSION = '0.1.68';
 
   const Utils = {
     addStyle(id, cssText) {
@@ -391,7 +391,7 @@
 
     const hiddenLinkRules = [
       { selector: 'h2 a', texts: ['3DM自运营'], container: '.bm' },
-      { selector: '#h_nv a', texts: ['赏口饭', '游戏商城'], container: 'li' },
+      { selector: '#h_nv a', texts: ['赏口饭', '游戏商城', '背景商城', '勋章'], container: 'li' },
     ];
 
     const hideByLinkText = (root) => {
