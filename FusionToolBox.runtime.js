@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const FUSION_TOOLBOX_VERSION = '0.1.68';
+  const FUSION_TOOLBOX_VERSION = '0.1.69';
 
   const Utils = {
     addStyle(id, cssText) {
@@ -396,7 +396,7 @@
 
     const hideByLinkText = (root) => {
       for (const { selector, texts, container } of hiddenLinkRules) {
-        const links = root.matches(selector) ? [root] : root.querySelectorAll(selector);
+        const links = root.matches?.(selector) ? [root] : root.querySelectorAll(selector);
 
         for (const link of links) {
           if (!texts.some((text) => link.textContent.includes(text))) {
@@ -420,8 +420,11 @@
       hideByLinkText(node);
     });
 
-    // Reordering waits for the parsed document so the moved block is complete.
+    // The script can run after the page is already parsed, so the parsed
+    // navigation and the category list are handled once the document is ready.
     Utils.onReady(() => {
+      hideByLinkText(document);
+
       const heading = [...document.querySelectorAll('.bm_h h2 a')]
         .find((link) => link.textContent.includes('热门游戏'));
       const block = heading?.closest('.bm');

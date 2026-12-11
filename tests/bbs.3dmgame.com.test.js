@@ -170,6 +170,30 @@ test('hides promoted navigation entries and keeps the forum links', () => {
   }
 });
 
+test('hides entries that were already parsed before the script ran', () => {
+  const navItem = makeCategory();
+  const navLink = makeNode('nav', { text: '赏口饭', category: navItem });
+  const keptItem = makeCategory();
+  const keptLink = makeNode('nav', { text: '论坛BBS', category: keptItem });
+  const selfRunCategory = makeCategory();
+  const selfRunHeading = makeNode('heading', {
+    text: '3DM自运营 (更多分版)',
+    category: selfRunCategory,
+  });
+
+  runModule('bbs.3dmgame.com', {
+    querySelectorAll: (selector) => {
+      if (selector === '#h_nv a') return [navLink, keptLink];
+      if (selector === 'h2 a') return [selfRunHeading];
+      return [];
+    },
+  });
+
+  assert.equal(navItem.style.display, 'none');
+  assert.equal(selfRunCategory.style.display, 'none');
+  assert.equal(keptItem.style.display, undefined);
+});
+
 test('moves the hot games category to the top and keeps the rest in order', () => {
   const parent = {
     children: [],
