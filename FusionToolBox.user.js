@@ -2,7 +2,7 @@
 // @name         FusionToolBox
 // @name:zh-CN   FusionToolBox 聚合工具箱
 // @namespace    https://github.com/licoba/Monkey
-// @version      0.1.62
+// @version      0.1.66
 // @description  Personal FusionToolBox userscript with per-site modules.
 // @description:zh-CN  带有按站点模块的个人 FusionToolBox 用户脚本。
 // @author       Codex
@@ -28,6 +28,7 @@
 // @match        https://ai.eaglelab.tcl.com/*
 // @match        https://chatgpt.com/*
 // @match        https://eternity4719.github.io/HowToLiveBetter/*
+// @match        https://bbs.3dmgame.com/*
 // @run-at       document-start
 // @grant        none
 // @license      MIT
@@ -37,7 +38,7 @@
 (function () {
   'use strict';
 
-  const FUSION_TOOLBOX_VERSION = '0.1.62';
+  const FUSION_TOOLBOX_VERSION = '0.1.66';
 
   const Utils = {
     addStyle(id, cssText) {
@@ -382,6 +383,91 @@
       ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: var(--fusion-eagle-sidebar); }
       ::-webkit-scrollbar-thumb { background: #5c606a; border-radius: 6px; }`
     );
+  },
+},
+{
+  name: 'bbs.3dmgame.com-hide-ads',
+  match() {
+    return location.hostname === 'bbs.3dmgame.com';
+  },
+  run() {
+    // Ad slots are rendered by fc.3dmgame.com scripts through document.write,
+    // so dropping the write keeps the ad images and beacons from loading.
+    const adMarkup = /fc\.3dmgame\.com\/(?:gimg|cimg)\/|_matter_\d+_|min_ad_con/i;
+
+    for (const method of ['write', 'writeln']) {
+      const original = document[method];
+      document[method] = function (...chunks) {
+        if (adMarkup.test(chunks.join(''))) {
+          return;
+        }
+
+        return original.apply(this, chunks);
+      };
+    }
+
+    Utils.addStyle(
+      'fusion-toolbox-3dmgame-hide-ads',
+      `.a_h,
+      .a_f,
+      .a_cn,
+      .a_pt,
+      #min_ad_con,
+      [id^="_matter_"],
+      table.ad,
+      tr.ad {
+        display: none !important;
+      }`
+    );
+
+    const adSelector = [
+      '#min_ad_con',
+      '[id^="_matter_"]',
+      'iframe[src*="yeyou.3dmgame.com/tools/gamead"]',
+    ].join(',');
+
+    const hiddenLinkRules = [
+      { selector: 'h2 a', texts: ['3DM自运营'], container: '.bm' },
+      { selector: '#h_nv a', texts: ['赏口饭', '游戏商城'], container: 'li' },
+    ];
+
+    const hideByLinkText = (root) => {
+      for (const { selector, texts, container } of hiddenLinkRules) {
+        const links = root.matches(selector) ? [root] : root.querySelectorAll(selector);
+
+        for (const link of links) {
+          if (!texts.some((text) => link.textContent.includes(text))) {
+            continue;
+          }
+
+          link.closest(container)?.style.setProperty('display', 'none', 'important');
+        }
+      }
+    };
+
+    Utils.observeAddedNodes((node) => {
+      if (node.matches(adSelector)) {
+        node.remove();
+      }
+
+      for (const ad of node.querySelectorAll(adSelector)) {
+        ad.remove();
+      }
+
+      hideByLinkText(node);
+    });
+
+    // Reordering waits for the parsed document so the moved block is complete.
+    Utils.onReady(() => {
+      const heading = [...document.querySelectorAll('.bm_h h2 a')]
+        .find((link) => link.textContent.includes('热门游戏'));
+      const block = heading?.closest('.bm');
+      const parent = block?.parentElement;
+
+      if (parent && parent.firstElementChild !== block) {
+        parent.insertBefore(block, parent.firstElementChild);
+      }
+    });
   },
 },
 {
